@@ -142,8 +142,7 @@ fn window_sys(world: &mut World) {
         }
     }
 
-    if let Some(ent) = ent {
-        let egui_ctx = &mut world.get_mut::<EguiContext>(ent).expect("no egui ctx");
+    if let Some(ent) = ent && let Some(egui_ctx) = &mut world.get_mut::<EguiContext>(ent) {
         bevy_egui::egui::Window::new("Window")
             .vscroll(true)
             .show(egui_ctx.get_mut(), |ui| {
