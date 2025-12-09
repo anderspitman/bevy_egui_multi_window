@@ -10,7 +10,6 @@ use bevy_egui::{
 
 #[derive(Default, Resource)]
 struct WindowCount {
-    current_count: isize,
     desired_count: isize,
 }
 
@@ -32,7 +31,6 @@ fn setup_sys(
     mut egui_global_settings: ResMut<EguiGlobalSettings>,
     mut window_count: ResMut<WindowCount>,
 ) {
-    window_count.current_count = 1;
     window_count.desired_count = 0;
 
     egui_global_settings.auto_create_primary_context = false;
@@ -50,9 +48,7 @@ fn spawn_windows_system(
     mut window_count: ResMut<WindowCount>
 ) {
     while window_count.desired_count > 0 {
-        let order = window_count.current_count;
-        spawn_window(&mut commands, order);
-        window_count.current_count += 1;
+        spawn_window(&mut commands);
         window_count.desired_count -= 1;
     }
 }
@@ -66,11 +62,10 @@ fn configure_context_system(egui_settings_query: Query<&mut EguiContextSettings>
 
 fn window_sys(
     mut window_count: ResMut<WindowCount>,
-    query: Query<(Entity, &mut EguiContext, &mut EguiInput, &mut EguiFullOutput), With<Camera>>)
+    query: Query<(&mut EguiContext, &mut EguiInput, &mut EguiFullOutput), With<Camera>>)
 {
-    for (entity, mut egui_ctx, mut egui_input, mut egui_output) in query {
+    for (mut egui_ctx, mut egui_input, mut egui_output) in query {
         let ctx = egui_ctx.get_mut().clone();
-        dbg!(&entity);
         let output = ctx.run(egui_input.take(), |ctx| {
             bevy_egui::egui::Window::new("Hi there").show(&ctx, |ui| {
                 ui.label("Hi there");
@@ -85,7 +80,7 @@ fn window_sys(
     }
 }
 
-fn spawn_window(commands: &mut Commands, order: isize) {
+fn spawn_window(commands: &mut Commands) {
     let secondary_egui_ctx = EguiContext::default();
 
     let secondary_window = commands.spawn(Window {
@@ -101,7 +96,6 @@ fn spawn_window(commands: &mut Commands, order: isize) {
         Camera2d::default(),
         Camera {
             target: RenderTarget::Window(WindowRef::Entity(window_id)),
-            order: order,
             ..Default::default()
         },
         secondary_egui_ctx,
